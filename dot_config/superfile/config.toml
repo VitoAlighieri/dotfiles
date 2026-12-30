@@ -88,7 +88,8 @@ dir_editor = "nvim"
 # estabas (necesita la función `spf` del profile, ver README).
 cd_on_quit = false
 
-# De actualizarlo se encarga winget (Windows) o tu gestor de paquetes.
+# Sin aviso de versión nueva: en Windows lo actualiza winget; en Linux,
+# actualízalo igual que lo instalaste (ver README).
 auto_check_update = false
 
 # Al actualizarse, superfile puede añadir opciones nuevas: que use su
@@ -99,7 +100,8 @@ shell_close_on_success = false
 debug = false
 
 # === Plugins ==========================================================
-# Apagados: necesitan programas que estos dotfiles no instalan.
+# Apagados. Los dos primeros necesitan un programa que estos dotfiles no
+# instalan; el MD5 no necesita ninguno.
 
 metadata = false              # metadatos detallados (exiftool)
 zoxide_support = false        # saltar a carpetas frecuentes con `z` (zoxide)

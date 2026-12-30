@@ -112,19 +112,16 @@ Set-Alias which Get-Command
 # lo abre: superfile la apunta en un fichero y esta funcion hace el cambio.
 if (Get-Command spf -CommandType Application -ErrorAction SilentlyContinue) {
     function spf {
-        $exe   = (Get-Command spf -CommandType Application | Select-Object -First 1).Source
-        $start = Get-Date
-        & $exe @args
-
-        $file = & $exe path-list --lastdir-file | Select-Object -First 1
-        if (-not $file -or -not (Test-Path -LiteralPath $file)) { return }
-        $line  = Get-Content -LiteralPath $file -Raw -Encoding utf8
-        $fresh = (Get-Item -LiteralPath $file).LastWriteTime -ge $start
-        Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue
-        # Contenido:  cd '<carpeta>'   (cada ' de la ruta va como '\'').
-        # Si es anterior, viene de otra vez que se abrio sin esta funcion: se ignora.
-        if ($fresh -and $line -match "^cd '(.*)'\s*$") {
-            Set-Location -LiteralPath $Matches[1].Replace("'\''", "'")
+        $lastDir = Join-Path $env:LOCALAPPDATA 'superfile\lastdir'
+        Remove-Item -LiteralPath $lastDir -Force -ErrorAction SilentlyContinue
+        & (Get-Command spf -CommandType Application | Select-Object -First 1) @args
+        if (Test-Path -LiteralPath $lastDir) {
+            # Contenido:  cd '<carpeta>'   (cada ' de la ruta va como '\'')
+            $line = Get-Content -LiteralPath $lastDir -Raw -Encoding utf8
+            Remove-Item -LiteralPath $lastDir -Force -ErrorAction SilentlyContinue
+            if ($line -match "^cd '(.*)'\s*$") {
+                Set-Location -LiteralPath $Matches[1].Replace("'\''", "'")
+            }
         }
     }
 }

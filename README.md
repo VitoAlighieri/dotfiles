@@ -153,14 +153,21 @@ Gestor de archivos en la terminal. Se abre con `spf` (o `spf <carpeta>`).
   Tema Catppuccin Macchiato, iconos, vista previa con su borde y Neovim como
   editor.
 - **Instalación**: en Windows con winget (`yorukot.superfile`), que también lo
-  actualiza. En Linux, con tu gestor de paquetes.
+  actualiza. En Linux, con tu gestor de paquetes si lo tiene (en Arch,
+  `sudo pacman -S superfile`). En Ubuntu/Debian no está en apt: usa el
+  instalador oficial, y repítelo para actualizarlo:
+  `bash -c "$(curl -sLo- https://superfile.dev/install.sh)"`.
 - **Fuente**: superfile usa la de tu terminal. Si ves cuadros en lugar de iconos,
   selecciona *JetBrainsMono Nerd Font* en los ajustes de la terminal.
 - **Tema**: es el que trae superfile, que lo reescribe en cada versión nueva. Por
   eso en el repo lleva el prefijo `create_`: chezmoi solo lo crea si falta (sin él,
-  superfile usaría Mocha sin avisar) y luego no lo toca. Para subir tus cambios
-  usa `chezmoi re-add`, como siempre: un `chezmoi add` de la carpeta entera
-  quitaría ese prefijo.
+  superfile usaría Mocha sin avisar) y luego no lo toca, ni con `chezmoi re-add`.
+  No lo edites: para otros colores, cópialo con otro nombre, añade su excepción en
+  `.chezmoiignore.tmpl`, súbelo con `chezmoi add <archivo>` y pon su nombre en
+  `theme` de `config.toml`.
+- **Subir cambios**: `config.toml` y `hotkeys.toml`, con `chezmoi re-add` como
+  siempre. No uses `chezmoi add` con la carpeta entera: quitaría el prefijo del
+  tema.
 
 Los atajos son los de fábrica más sus equivalentes de Vim, iguales en los dos
 sistemas. `?` los muestra todos; los principales:
