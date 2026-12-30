@@ -1,0 +1,46 @@
+{{- if eq .chezmoi.os "windows" -}}
+{{- $config := joinPath .chezmoi.homeDir ".config/git/config" -}}
+{{- $own := and (stat $config) (not (regexMatch "gestionada por chezmoi|config\\.pre-dotfiles" (include $config))) -}}
+{{- if or $own (not (lstat (joinPath .chezmoi.homeDir ".gitconfig"))) -}}
+# =====================================================================
+# Separa tu config de git de la compartida (Windows)
+# ---------------------------------------------------------------------
+# chezmoi pone la config comun (delta y su tema) en ~/.config/git/config.
+# Antes de eso, en cada equipo:
+#   - Si ya tenias ese archivo, lo guarda como config.pre-dotfiles. El
+#     compartido lo incluye: tu nombre, tu email y lo demas siguen valiendo.
+#   - Si no tienes ~/.gitconfig, lo crea vacio. Sin el, `git config --global`
+#     escribiria tu nombre y tu email en el archivo compartido.
+#
+# Solo se genera cuando hay algo de eso que hacer:
+#   {{ now | date "2006-01-02T15:04:05.000000000" }}
+# =====================================================================
+
+$ErrorActionPreference = 'Stop'
+
+$config = Join-Path $HOME '.config\git\config'
+if ((Test-Path -LiteralPath $config -PathType Leaf) -and
+    -not (Select-String -LiteralPath $config -Pattern 'gestionada por chezmoi|config\.pre-dotfiles' -Quiet)) {
+    # Se anade al final, por si ya habia uno guardado. Byte a byte: los acentos no cambian.
+    $bytes = [IO.File]::ReadAllBytes($config)
+    $kept = [IO.File]::Open("$config.pre-dotfiles", 'Append')
+    $kept.Write($bytes, 0, $bytes.Length)
+    $kept.Close()
+    Remove-Item -LiteralPath $config -Force
+    # Y pone ya la compartida: si el apply se para antes de llegar a ella, git no se
+    # queda sin tu nombre.
+    Copy-Item -LiteralPath (Join-Path $env:CHEZMOI_SOURCE_DIR 'dot_config\git\config') -Destination $config
+    Write-Host "[git] Tu ~/.config/git/config esta ahora en ~/.config/git/config.pre-dotfiles (sigue activo)" -ForegroundColor Green
+}
+
+$personal = Join-Path $HOME '.gitconfig'
+if (-not (Get-Item -LiteralPath $personal -Force -ErrorAction SilentlyContinue)) {
+    Set-Content -LiteralPath $personal -Encoding Ascii -Value @'
+# Config de git SOLO de este equipo: nombre, email, credenciales...
+# Lo comun a todos (delta y su tema) esta en ~/.config/git/config.
+'@
+}
+
+exit 0
+{{- end -}}
+{{- end -}}

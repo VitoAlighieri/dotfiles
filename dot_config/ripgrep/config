@@ -2,8 +2,15 @@
 # ---------------------------------------------------------------------------
 # ripgrep lee este archivo via la variable RIPGREP_CONFIG_PATH.
 #   - Windows: la fija el profile / el script de chezmoi automaticamente.
-#   - Linux:   anade a tu shell  ->  export RIPGREP_CONFIG_PATH="$HOME/.config/ripgrep/config"
-#
+#   - Linux:   la fija ~/.config/shell/dotfiles.sh.
+
+# --- Colores Catppuccin Macchiato (tambien los de la lista de `frg`) ---------
+--colors=path:fg:0x8a,0xad,0xf4
+--colors=line:fg:0xa6,0xda,0x95
+--colors=column:fg:0x93,0x9a,0xb7
+--colors=match:fg:0xed,0x87,0x96
+
+# --- Opciones -----------------------------------------------------------------
 # Pon una opcion por linea (sin comillas). Ejemplos (descomenta lo que quieras):
 # --smart-case
 # --hidden

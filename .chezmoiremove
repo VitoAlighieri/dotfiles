@@ -1,8 +1,11 @@
 {{- if eq .chezmoi.os "windows" -}}
-# Las configs ahora viven en ~/.config (compartidas con Linux). En Windows,
-# lsd da PRIORIDAD a %APPDATA%\lsd sobre ~/.config\lsd, asi que eliminamos la
-# copia antigua para que use la compartida.
-# (bat y nvim no hace falta quitarlos: sus variables de entorno ya los
-#  redirigen, y la copia vieja sirve de respaldo si la variable no esta activa.)
+# En Windows, lo comun vive solo en ~/.config: aqui va lo que sobra en otros
+# sitios y se puede borrar sin mas. (De las copias antiguas de bat y nvim y de la
+# cache de bat se encarga .chezmoiscripts/run_onchange_after_40-clean-old-copies.)
+
+# lsd da PRIORIDAD a %APPDATA%\lsd sobre ~/.config\lsd.
 AppData/Roaming/lsd
+
+# bat ya trae el tema Catppuccin Macchiato (desde la 0.26): la copia sobra.
+.config/bat/themes/Catppuccin Macchiato.tmTheme
 {{- end }}

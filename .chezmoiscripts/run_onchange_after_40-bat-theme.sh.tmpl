@@ -1,0 +1,38 @@
+{{- if ne .chezmoi.os "windows" -}}
+#!/bin/sh
+# =====================================================================
+# Tema Catppuccin Macchiato de bat (Linux)
+# ---------------------------------------------------------------------
+# bat lo trae desde la version 0.26: no hay que instalar nada. En las
+# anteriores (Ubuntu 24.04, Debian 13...) se copia el tema y se registra
+# con `bat cache --build`. Esa cache solo vale para la version de bat que
+# la creo, asi que cuando bat ya trae el tema se borran las dos cosas.
+#
+# Se reejecuta al instalar o actualizar bat:
+{{- range list "bat" "batcat" }}{{ with lookPath . }}
+#   {{ . }} ({{ (stat .).modTime }})
+{{- end }}{{ end }}
+# =====================================================================
+bat=$(command -v bat || command -v batcat) || exit 0
+export BAT_CONFIG_DIR="$HOME/.config/bat"
+themes="$BAT_CONFIG_DIR/themes"
+theme="Catppuccin Macchiato"
+
+# Sin mirar la cache: bat 0.26 falla si la hizo una version anterior.
+if BAT_CACHE_PATH=/dev/null "$bat" --no-custom-assets --list-themes --color=never 2>/dev/null | grep -q "^$theme"; then
+    rm -f "$themes/$theme.tmTheme"
+    rmdir "$themes" 2>/dev/null
+    if [ -n "$(find -L "$themes" "$BAT_CONFIG_DIR/syntaxes" -type f 2>/dev/null)" ]; then
+        # Tienes temas o sintaxis tuyos: la cache se rehace con ellos.
+        "$bat" cache --build >/dev/null 2>&1
+    else
+        "$bat" cache --clear >/dev/null 2>&1
+        rmdir "$("$bat" --cache-dir)" 2>/dev/null
+    fi
+else
+    mkdir -p "$themes"
+    cp {{ joinPath .chezmoi.sourceDir ".assets/bat/Catppuccin Macchiato.tmTheme" | quote }} "$themes/"
+    "$bat" cache --build >/dev/null 2>&1
+fi
+exit 0
+{{- end }}

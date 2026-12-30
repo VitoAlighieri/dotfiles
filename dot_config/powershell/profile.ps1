@@ -8,6 +8,11 @@ $XdgConfig = Join-Path $HOME '.config'
 $env:XDG_CONFIG_HOME     = $XdgConfig                       # nvim, fd, superfile, ...
 $env:BAT_CONFIG_DIR      = Join-Path $XdgConfig 'bat'       # bat
 $env:RIPGREP_CONFIG_PATH = Join-Path $XdgConfig 'ripgrep\config'  # ripgrep
+$env:FZF_DEFAULT_OPTS_FILE = Join-Path $XdgConfig 'fzf\config'    # fzf (tema, teclas)
+# Lo que lista fzf: archivos, con los ocultos y respetando .gitignore.
+$env:FZF_DEFAULT_COMMAND = 'fd --type f --hidden --strip-cwd-prefix --exclude .git --exclude AppData'
+# bat: colores exactos del tema (sin esto los aproxima a 256).
+$env:COLORTERM           = 'truecolor'
 
 # Init Starship Prompt (solo si esta instalado)
 if (Get-Command starship -ErrorAction SilentlyContinue) {
@@ -47,7 +52,11 @@ Set-PSReadLineOption -ShowToolTips
 #==================FUNCTIONS & ALIASES==============================#
 function touch {
     param ($file)
-    New-Item -ItemType File -Path $file -Force | Out-Null
+    foreach ($f in $file) {
+        # Si ya existe, solo le pone la fecha de ahora (New-Item -Force lo vaciaria).
+        if (Test-Path -LiteralPath $f) { (Get-Item -LiteralPath $f -Force).LastWriteTime = Get-Date }
+        else { New-Item -ItemType File -Path $f -Force | Out-Null }
+    }
 }
 function head {
     param ($file, $n = 10)
@@ -125,6 +134,10 @@ if (Get-Command spf -CommandType Application -ErrorAction SilentlyContinue) {
         }
     }
 }
+
+# fzf: alias ff, fcd, frg, fgl y fgb, y atajos Ctrl+T, Ctrl+R y Alt+C
+$FzfProfile = Join-Path $XdgConfig 'powershell\fzf.ps1'
+if (Test-Path -LiteralPath $FzfProfile) { . $FzfProfile }
 
 #===================================================================#
 
