@@ -1,0 +1,37 @@
+# Config de git compartida por todos los equipos (gestionada por chezmoi).
+#
+# git la lee sola de ~/.config/git/config, en Windows y en Linux. Aqui solo va
+# lo comun. Tu nombre, tu email, las credenciales y lo que sea de un solo equipo
+# van en ~/.gitconfig, que tiene prioridad: `git config --global` escribe alli.
+
+# --- delta: diffs a color ---------------------------------------------------
+[include]
+	path = catppuccin-macchiato.gitconfig
+
+[core]
+	# Si en este equipo no esta delta, git usa el paginador de siempre. Con un
+	# simple `pager = delta`, git diff y git log darian error.
+	# (Tampoco usa delta cuando git le pasa archivos en vez de un diff: git grep -O.)
+	pager = "f() { if [ $# = 0 ] && command -v delta >/dev/null 2>&1; then delta; else ${PAGER:-$(command -v less || echo cat)} \"$@\"; fi; }; f"
+
+[interactive]
+	# Lo mismo para `git add -p`.
+	diffFilter = "if command -v delta >/dev/null 2>&1; then delta --color-only; else cat; fi"
+
+[delta]
+	features = catppuccin-macchiato
+	# Los colores exactos del tema en cualquier terminal. Por ssh o en WSL, delta no
+	# sabe que se pueden usar y el rojo y el verde se quedarian en dos grises.
+	true-color = always
+	line-numbers = true
+	# n / N saltan al cambio (o archivo) siguiente / anterior.
+	navigate = true
+
+# --- Commits en una linea: los usan los alias fgl y fgb -----------------------
+[pretty]
+	linea = "%C(#eed49f)%h%C(reset) %C(#8aadf4)%cs%C(reset) %s%C(#a6da95)%d%C(reset) %C(#939ab7)%an%C(reset)"
+
+# --- Lo que tuvieras tu antes en este archivo ---------------------------------
+# Al estrenar estos dotfiles en un equipo, chezmoi lo guarda como config.pre-dotfiles.
+[include]
+	path = config.pre-dotfiles

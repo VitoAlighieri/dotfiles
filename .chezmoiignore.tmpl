@@ -39,8 +39,17 @@ LICENSE
 .config/superfile/theme/*
 !.config/superfile/theme/catppuccin-macchiato.toml
 
-#============ LINUX ============#
+#============ GIT ============#
+# Lo personal de cada equipo (nombre, email, credenciales guardadas) nunca debe
+# acabar en el repo.
+.config/git/config.*
+.config/git/credentials
+
+#============ POR SISTEMA ============#
 {{ if eq .chezmoi.os "linux" }}
 AppData
 .config/powershell
+{{ end }}
+{{- if eq .chezmoi.os "windows" }}
+.config/shell
 {{ end }}

@@ -1,38 +1,52 @@
 {{- if eq .chezmoi.os "windows" -}}
 # =====================================================================
-# Despliegue del profile de PowerShell 7 (gestionado por chezmoi)
+# Conecta PowerShell 7 con el profile de ~/.config
 # ---------------------------------------------------------------------
-# chezmoi aplica el profile en  ~/.config/powershell/profile.ps1, pero
-# PowerShell lo carga desde Documents\PowerShell\. Este script copia el
-# profile a la ruta real de $PROFILE de PowerShell 7.
+# El profile vive en  ~/.config/powershell/profile.ps1, pero PowerShell
+# busca el suyo en Documents\PowerShell\. En vez de copiarlo alli (y
+# tenerlo dos veces), este script deja en esa ruta un archivo minimo que
+# carga el de ~/.config: lo que edites alli vale desde la siguiente terminal.
 #
-# Ventajas frente al copiado anterior:
 #   - Usa GetFolderPath('MyDocuments'): respeta la redireccion de OneDrive
 #   - No depende de que 'pwsh' este en el PATH durante el apply
-#   - Solo se reejecuta cuando cambia el profile (hash de abajo)
+#   - Se reejecuta cuando cambia el profile, por si alguien pisa el enlace
 #
 # hash del profile (no tocar): {{ include "dot_config/powershell/profile.ps1" | sha256sum }}
 # =====================================================================
 
 $ErrorActionPreference = 'Stop'
 
-$source = Join-Path $HOME '.config\powershell\profile.ps1'
-if (-not (Test-Path $source)) {
-    Write-Warning "No se encontro el profile fuente en $source"
-    exit 0
-}
+$stub = @'
+# Creado por chezmoi: no lo edites, que se sobrescribe.
+# El profile de verdad es  ~/.config/powershell/profile.ps1
+$dotfilesProfile = Join-Path $HOME '.config\powershell\profile.ps1'
+if (Test-Path -LiteralPath $dotfilesProfile) { . $dotfilesProfile }
+'@
 
 # Carpeta Documentos real (compatible con la redireccion de OneDrive)
 $documents = [Environment]::GetFolderPath('MyDocuments')
 $target    = Join-Path $documents 'PowerShell\Microsoft.PowerShell_profile.ps1'
 $targetDir = Split-Path $target -Parent
 
-if (-not (Test-Path $targetDir)) {
+if (-not (Test-Path -LiteralPath $targetDir)) {
     New-Item -ItemType Directory -Path $targetDir -Force | Out-Null
 }
 
-Copy-Item -Path $source -Destination $target -Force
-Write-Host "[profile] PowerShell 7 profile desplegado en: $target" -ForegroundColor Green
+# Lo que hubiera antes (la copia que se hacia aqui, o un profile tuyo) va a la
+# Papelera. Sin escritorio, por SSH por ejemplo, no hay Papelera: se aparta al lado.
+if ((Test-Path -LiteralPath $target) -and "$(Get-Content -LiteralPath $target -Raw)".Trim() -ne $stub.Trim()) {
+    if ([Environment]::UserInteractive) {
+        Add-Type -AssemblyName Microsoft.VisualBasic
+        [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($target, 'OnlyErrorDialogs', 'SendToRecycleBin')
+        Write-Host "[profile] El profile anterior de $targetDir -> Papelera" -ForegroundColor Green
+    } else {
+        Move-Item -LiteralPath $target -Destination "$target.pre-dotfiles" -Force
+        Write-Warning "[profile] El profile anterior esta ahora en $target.pre-dotfiles"
+    }
+}
+
+Set-Content -LiteralPath $target -Value $stub -Encoding Ascii -Force
+Write-Host "[profile] $target carga ahora ~/.config/powershell/profile.ps1" -ForegroundColor Green
 
 exit 0
 {{- end }}

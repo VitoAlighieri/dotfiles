@@ -1,0 +1,48 @@
+{{- if ne .chezmoi.os "windows" -}}
+{{- $config := joinPath .chezmoi.homeDir ".config/git/config" -}}
+{{- $own := and (stat $config) (not (regexMatch "gestionada por chezmoi|config\\.pre-dotfiles" (include $config))) -}}
+{{- $folder := lstat (joinPath .chezmoi.homeDir ".config/git") -}}
+{{- if or $own (and $folder (eq $folder.type "symlink")) (not (lstat (joinPath .chezmoi.homeDir ".gitconfig"))) -}}
+#!/bin/sh
+# =====================================================================
+# Separa tu config de git de la compartida (Linux)
+# ---------------------------------------------------------------------
+# chezmoi pone la config comun (delta y su tema) en ~/.config/git/config.
+# Antes de eso, en cada equipo:
+#   - Si ya tenias ese archivo, lo guarda como config.pre-dotfiles. El
+#     compartido lo incluye: tu nombre, tu email y lo demas siguen valiendo.
+#   - Si no tienes ~/.gitconfig, lo crea vacio. Sin el, `git config --global`
+#     escribiria tu nombre y tu email en el archivo compartido.
+#
+# Solo se genera cuando hay algo de eso que hacer:
+#   {{ now | date "2006-01-02T15:04:05.000000000" }}
+# =====================================================================
+folder="$HOME/.config/git"
+config="$folder/config"
+
+# Si la carpeta es un enlace (a otro repo de dotfiles, por ejemplo), chezmoi lo
+# cambiaria por una carpeta vacia: se cambia aqui por una copia de su contenido.
+if [ -L "$folder" ] && [ -d "$folder" ]; then
+    { origin=$(cd "$folder" && pwd -P) && rm "$folder" && cp -RL "$origin" "$folder"; } || exit 1
+fi
+
+# Un ~/.gitconfig enlazado a ese archivo apuntaria al compartido.
+[ -L "$HOME/.gitconfig" ] && [ "$HOME/.gitconfig" -ef "$config" ] && rm "$HOME/.gitconfig"
+
+if [ -f "$config" ] && ! grep -Eq 'gestionada por chezmoi|config\.pre-dotfiles' "$config"; then
+    # Se anade al final, por si ya habia uno guardado. Y pone ya la compartida: si el
+    # apply se para antes de llegar a ella, git no se queda sin tu nombre.
+    { (umask 077 && cat "$config" >> "$config.pre-dotfiles") && rm "$config" &&
+        cp "$CHEZMOI_SOURCE_DIR/dot_config/git/config" "$config"; } || exit 1
+    echo "[git] Tu ~/.config/git/config esta ahora en ~/.config/git/config.pre-dotfiles (sigue activo)"
+fi
+
+if [ ! -e "$HOME/.gitconfig" ] && [ ! -L "$HOME/.gitconfig" ]; then
+    cat > "$HOME/.gitconfig" <<'FIN'
+# Config de git SOLO de este equipo: nombre, email, credenciales...
+# Lo comun a todos (delta y su tema) esta en ~/.config/git/config.
+FIN
+fi
+exit 0
+{{- end -}}
+{{- end -}}

@@ -1,0 +1,31 @@
+{{- if ne .chezmoi.os "windows" -}}
+{{- $todo := false -}}
+{{- range list (joinPath .chezmoi.homeDir ".bashrc") (joinPath (env "ZDOTDIR" | default .chezmoi.homeDir) ".zshrc") -}}
+{{-   $rc := stat . -}}
+{{-   if and $rc (eq $rc.type "file") (not (contains "config/shell/dotfiles.sh" (include .))) -}}
+{{-     $todo = true -}}
+{{-   end -}}
+{{- end -}}
+{{- if $todo -}}
+#!/bin/sh
+# =====================================================================
+# Carga los alias y las variables en bash y zsh (Linux)
+# ---------------------------------------------------------------------
+# Anade al final de ~/.bashrc y ~/.zshrc, si existen, la linea que carga
+# ~/.config/shell/dotfiles.sh. Para que no vuelva a ponerla, comentala en
+# vez de borrarla.
+#
+# Solo se genera mientras le falte a alguno (al instalar zsh u oh-my-zsh,
+# por ejemplo):
+#   {{ now | date "2006-01-02T15:04:05.000000000" }}
+# =====================================================================
+line='[ -f ~/.config/shell/dotfiles.sh ] && . ~/.config/shell/dotfiles.sh'
+for rc in "$HOME/.bashrc" "${ZDOTDIR:-$HOME}/.zshrc"; do
+    [ -f "$rc" ] || continue
+    grep -q 'config/shell/dotfiles\.sh' "$rc" && continue
+    printf '\n# dotfiles: alias, atajos de fzf y variables\n%s\n' "$line" >> "$rc" &&
+        echo "[shell] $rc carga ahora ~/.config/shell/dotfiles.sh (abre otra terminal)"
+done
+exit 0
+{{- end -}}
+{{- end -}}

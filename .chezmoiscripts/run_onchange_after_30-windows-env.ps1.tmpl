@@ -30,6 +30,9 @@ $xdg = Join-Path $HOME '.config'
 Set-UserEnvVar 'XDG_CONFIG_HOME'     $xdg                              # nvim, fd, ...
 Set-UserEnvVar 'BAT_CONFIG_DIR'      (Join-Path $xdg 'bat')           # bat
 Set-UserEnvVar 'RIPGREP_CONFIG_PATH' (Join-Path $xdg 'ripgrep\config') # ripgrep
+Set-UserEnvVar 'FZF_DEFAULT_OPTS_FILE' (Join-Path $xdg 'fzf\config')   # fzf
+Set-UserEnvVar 'FZF_DEFAULT_COMMAND' 'fd --type f --hidden --strip-cwd-prefix --exclude .git --exclude AppData'
+Set-UserEnvVar 'COLORTERM'           'truecolor'                       # bat: colores exactos
 
 exit 0
 {{- end }}

@@ -13,9 +13,10 @@ $ErrorActionPreference = 'Continue'
 
 # --- Paquetes winget (inyectados desde packages.yaml) ----------------
 # Upgrade = $false para los que se actualizan solos (p. ej. VS Code).
+# Scope = 'user' para instalar sin permisos de administrador.
 $packages = @(
 {{- range .packages.windows.winget }}
-    @{ Id = '{{ .id }}'; Upgrade = ${{ if hasKey . "upgrade" }}{{ .upgrade }}{{ else }}true{{ end }} }
+    @{ Id = '{{ .id }}'; Upgrade = ${{ if hasKey . "upgrade" }}{{ .upgrade }}{{ else }}true{{ end }}; Scope = '{{ if hasKey . "scope" }}{{ .scope }}{{ end }}' }
 {{- end }}
 )
 
@@ -45,7 +46,7 @@ function Test-WingetInstalled {
 }
 
 function Install-WingetPackage {
-    param([string]$Id, [bool]$Upgrade = $true)
+    param([string]$Id, [bool]$Upgrade = $true, [string]$Scope = '')
     if (Test-WingetInstalled -Id $Id) {
         if (-not $Upgrade) {
             Write-Host ("  [=] {0} ya instalado (se actualiza solo)" -f $Id) -ForegroundColor DarkGray
@@ -64,8 +65,10 @@ function Install-WingetPackage {
         }
     } else {
         Write-Host ("  [+] Instalando {0} ..." -f $Id) -ForegroundColor Yellow
+        $extra = @()
+        if ($Scope) { $extra = @('--scope', $Scope) }
         winget install --id $Id --exact --silent --source winget `
-            --accept-package-agreements --accept-source-agreements
+            --accept-package-agreements --accept-source-agreements @extra
         if ($LASTEXITCODE -eq 0) {
             Write-Host ("  [OK] {0} instalado" -f $Id) -ForegroundColor Green
         } else {
@@ -120,7 +123,7 @@ function Install-NerdFont {
 
 foreach ($pkg in $packages) {
     if ([string]::IsNullOrWhiteSpace($pkg.Id)) { continue }
-    Install-WingetPackage -Id $pkg.Id -Upgrade $pkg.Upgrade
+    Install-WingetPackage -Id $pkg.Id -Upgrade $pkg.Upgrade -Scope $pkg.Scope
 }
 
 foreach ($font in $nerdFonts) {

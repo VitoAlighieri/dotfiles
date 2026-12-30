@@ -1,0 +1,34 @@
+# fzf: aspecto, teclas y tema (los mismos en Windows y en Linux).
+#
+# fzf lee este archivo a traves de la variable FZF_DEFAULT_OPTS_FILE.
+# Los alias (ff, fcd, frg, fgl, fgb) estan en ~/.config/powershell/fzf.ps1
+# (Windows) y en ~/.config/shell/dotfiles.sh (Linux).
+
+# --- Aspecto ----------------------------------------------------------------
+# A pantalla completa: con menos altura, en Windows fzf se cierra al escribir una
+# ene o un acento (https://github.com/junegunn/fzf/issues/3799). En la consola antigua
+# de Windows (no en Windows Terminal), al abrirlo se pierde lo que hubiera mas arriba
+# en la ventana (https://github.com/junegunn/fzf/issues/1766).
+--height=100%
+--layout=reverse
+--border=rounded
+--info=inline-right
+--prompt='❯ '
+--pointer='▌'
+--marker='┃'
+# Vista previa a la derecha o, si la terminal es estrecha, debajo.
+--preview-window='right,55%,border-left,<60(down,50%,border-top)'
+
+# --- Teclas: las mismas que en el selector de Snacks (Neovim) -----------------
+--cycle
+--bind=alt-p:toggle-preview
+--bind=ctrl-f:preview-half-page-down,ctrl-b:preview-half-page-up
+--bind=ctrl-d:half-page-down,ctrl-u:half-page-up
+--bind=ctrl-a:select-all
+
+# --- Tema Catppuccin Macchiato (https://github.com/catppuccin/fzf) ------------
+--color=bg+:#363a4f,bg:#24273a,spinner:#f4dbd6,hl:#ed8796
+--color=fg:#cad3f5,header:#ed8796,info:#c6a0f6,pointer:#f4dbd6
+--color=marker:#b7bdf8,fg+:#cad3f5,prompt:#c6a0f6,hl+:#ed8796
+--color=selected-bg:#494d64
+--color=border:#6e738d,label:#cad3f5

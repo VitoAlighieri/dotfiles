@@ -21,10 +21,13 @@ SO** y, si lo cambias en uno y lo subes, se aplica igual en el resto.
 | bat          | `dot_config/bat/`                       | `~/.config/bat/`          | Todos     |
 | lsd          | `dot_config/lsd/`                       | `~/.config/lsd/`          | Todos     |
 | ripgrep      | `dot_config/ripgrep/config`             | `~/.config/ripgrep/config`| Todos     |
+| git y delta  | `dot_config/git/`                       | `~/.config/git/`          | Todos     |
+| fzf          | `dot_config/fzf/config`                 | `~/.config/fzf/config`    | Todos     |
 | superfile    | `dot_config/superfile/`                 | `~/.config/superfile/`    | Todos     |
 | VS Code      | `dot_config/private_Code/User/settings.json` | `~/.config/Code/User/` | Todos (\*)|
-| PowerShell 7 | `dot_config/powershell/profile.ps1`     | `Documents\PowerShell\`   | Windows   |
+| PowerShell 7 | `dot_config/powershell/`                | `~/.config/powershell/`   | Windows   |
 | Flow Launcher| `AppData/Roaming/FlowLauncher/Settings/`| `%APPDATA%\FlowLauncher\` | Windows   |
+| bash y zsh   | `dot_config/shell/dotfiles.sh`          | `~/.config/shell/`        | Linux     |
 
 (\*) VS Code solo se **instala** en Windows; en Linux, si lo instalas tú, usa
 los mismos settings y extensiones. Ver [VS Code](#vs-code).
@@ -41,19 +44,100 @@ profile):
 | `XDG_CONFIG_HOME`    | `~/.config`         | Neovim, fd, superfile, … |
 | `BAT_CONFIG_DIR`     | `~/.config/bat`     | bat             |
 | `RIPGREP_CONFIG_PATH`| `~/.config/ripgrep/config` | ripgrep  |
+| `FZF_DEFAULT_OPTS_FILE`| `~/.config/fzf/config` | fzf        |
+| `FZF_DEFAULT_COMMAND`| `fd --type f --hidden …` | que fzf busque con fd |
+| `COLORTERM`          | `truecolor`         | que bat use los colores exactos del tema |
 
-- **lsd** y **starship** ya leen de `~/.config` en Windows de forma nativa, no
-  necesitan variable.
+- **lsd**, **starship** y **git** ya leen de `~/.config` en Windows de forma
+  nativa, no necesitan variable.
+- **PowerShell** busca su profile en `Documents\PowerShell\`. Allí solo hay un
+  archivo mínimo que carga el de `~/.config/powershell/`, que es el que se edita. Si
+  ya tenías uno, va a la Papelera.
 - **VS Code** no usa variable: su carpeta `%APPDATA%\Code\User` se convierte en
   un enlace (*junction*) a `~/.config/Code/User`, así funciona igual se abra
   desde donde se abra (ver [VS Code](#vs-code)).
-- En **Linux** todo es nativo. Solo ripgrep necesita una línea en tu shell:
-  `export RIPGREP_CONFIG_PATH="$HOME/.config/ripgrep/config"`. Opcionalmente,
-  otra para salir de [superfile](#superfile) en la carpeta donde estabas.
+- En **AppData** solo quedan la config de Flow Launcher, que no puede leerla de
+  otro sitio, y los datos que genera cada programa (los plugins de Neovim en
+  `nvim-data`, por ejemplo). Las copias antiguas de bat y Neovim van a la Papelera
+  en el primer `apply`; la de seguridad de [VS Code](#vs-code) la borras tú.
+
+En **Linux** todo es nativo. Los [alias](#alias-y-atajos) y un par de variables los
+carga esta línea, que chezmoi añade al final de tu `~/.bashrc` y tu `~/.zshrc` (si no
+la quieres, coméntala: si la borras, vuelve a ponerla):
+
+```sh
+[ -f ~/.config/shell/dotfiles.sh ] && . ~/.config/shell/dotfiles.sh
+```
 
 > Tras el primer `apply` en Windows, lo más fiable es **cerrar sesión y volver
 > a entrar**: los programas que ya estaban abiertos (terminales, Flow
 > Launcher…) siguen con las variables de entorno antiguas.
+
+## Alias y atajos
+
+### Buscar con fzf
+
+Iguales en Windows y en Linux. Los que se escriben aceptan un texto inicial:
+`ff config`. Si lleva comas o signos, ponlo entre comillas: `frg 'hola, mundo'`.
+
+| Alias o atajo | Qué hace                                                          |
+| ------------- | ----------------------------------------------------------------- |
+| `ff`          | Busca archivos y los abre en Neovim                               |
+| `fcd`         | Busca una carpeta y entra en ella                                 |
+| `frg`         | Busca texto **dentro** de los archivos y abre Neovim en esa línea |
+| `fgl`         | Historial de git con el diff de cada commit; `Enter` lo abre entero |
+| `fgb`         | Ramas de git; `Enter` cambia a la elegida                         |
+| `Ctrl+T`      | Inserta en el comando que estás escribiendo la ruta de uno o varios archivos |
+| `Ctrl+R`      | Busca en el historial de comandos                                 |
+| `Alt+C`       | Como `fcd`, sin perder lo que tengas escrito                      |
+
+- No salen los archivos que excluye un `.gitignore`.
+- `frg` busca lo que escribes tal cual, no como expresión regular (para eso, `rg`), y
+  solo distingue mayúsculas si escribes alguna.
+- En Windows tampoco sale `AppData` ni, con `frg`, lo que hay en OneDrive (leerlo lo
+  descargaría). Para buscar ahí, entra antes en esa carpeta.
+- En una carpeta de red de Windows (`\\servidor\…`) no funcionan: asígnale antes una
+  letra con `net use Z: \\servidor\carpeta`.
+
+Dentro del buscador (las mismas teclas que en el selector de Neovim que se abre con
+`<espacio><espacio>`):
+
+| Tecla                    | Qué hace                                       |
+| ------------------------ | ---------------------------------------------- |
+| `Enter` · `Esc`          | Elegir · salir sin hacer nada                  |
+| `Tab` · `Ctrl+A`         | Marcar uno · todos (en `ff` y `Ctrl+T`)        |
+| `Ctrl+J` `Ctrl+K`, flechas | Moverse por la lista (`Ctrl+D` `Ctrl+U`, media página) |
+| `Ctrl+F` · `Ctrl+B`      | Bajar · subir en la vista previa               |
+| `Alt+P`                  | Mostrar u ocultar la vista previa              |
+
+En la terminal de VS Code usa las flechas: `Ctrl+J`, `Ctrl+K` y `Ctrl+F` se los queda
+VS Code.
+
+### git
+
+`git diff`, `git show`, `git log -p`, `git blame` y `git add -p` ya salen con
+delta, sin hacer nada más. `n` y `N` saltan al cambio siguiente y al anterior, y
+`q` sale. En dos columnas: `git -c delta.side-by-side=true diff`. Para comparar
+dos archivos cualesquiera: `delta a.txt b.txt`.
+
+### Comandos de siempre (PowerShell)
+
+| Alias                     | Ejecuta                                        |
+| ------------------------- | ---------------------------------------------- |
+| `ls` (`l`) · `ll` · `la` (`lla`) | lsd: normal · en lista · en lista con ocultos |
+| `cat`                     | bat                                            |
+| `find`                    | fd                                             |
+| `grep`                    | ripgrep (`rg`)                                 |
+| `man`                     | tldr                                           |
+| `spf`                     | [superfile](#superfile)                        |
+| `htop`                    | neohtop-cli, si lo tienes instalado            |
+| `which`                   | `Get-Command`                                  |
+| `touch` · `head` · `tail` | Crear un archivo (si ya existe, solo le cambia la fecha) · ver sus primeras · sus últimas líneas |
+| `ssrm`                    | Borra las capturas de `Pictures\Screenshots`   |
+
+En el repo, los de PowerShell están en `dot_config/powershell/` (`profile.ps1` y
+`fzf.ps1`). En Linux solo se definen los de fzf y `spf`, en
+`dot_config/shell/dotfiles.sh`; el resto de comandos se quedan como estén.
 
 ## Instalación en un equipo nuevo
 
@@ -78,7 +162,7 @@ distros añade `export PATH="$HOME/.local/bin:$PATH"` a tu `~/.bashrc` o
 
 Al aplicar (en Windows), chezmoi: **preinstala los programas** con winget,
 copia las configs a `~/.config`, fija las variables de entorno, prepara VS Code
-y despliega el `profile.ps1` en la ruta real de PowerShell 7. Los scripts se
+y hace que PowerShell 7 cargue el `profile.ps1` compartido. Los scripts se
 ejecutan con Windows PowerShell 5.1 y `-ExecutionPolicy Bypass` (configurado en
 `.chezmoi.toml.tmpl`), así que funcionan aunque el Windows sea recién instalado.
 
@@ -109,11 +193,19 @@ máquina a otra:
    chezmoi update        # hace git pull + apply
    ```
 
-Esto vale para todo lo compartido (bat, lsd, nvim, ripgrep, starship, superfile,
-VS Code) y también para Flow Launcher. VS Code y Flow Launcher escriben sus propios
-ajustes, y `apply` impone la versión del repo, así que acuérdate de hacer
-`re-add` cuando cambies algo desde su interfaz (`chezmoi diff` te enseña qué
-ha cambiado).
+Esto vale para todo lo compartido (bat, fzf, git, lsd, nvim, ripgrep, starship,
+superfile, VS Code) y también para PowerShell y Flow Launcher. VS Code y Flow
+Launcher escriben sus propios ajustes, y `apply` impone la versión del repo, así
+que acuérdate de hacer `re-add` cuando cambies algo desde su interfaz
+(`chezmoi diff` te enseña qué ha cambiado).
+
+Haz el `re-add` y el commit **antes** de traer cambios del repo: después,
+`chezmoi update` los junta con los tuyos (si chocan, se para sin tocar tus archivos) y
+`chezmoi git push` sube los tuyos. Si ya los has traído sin aplicarlos (o has respondido
+`quit` al `apply`), `chezmoi re-add` a secas devolvería esos archivos a su versión
+anterior: pásale solo el que has cambiado tú, por ejemplo
+`chezmoi re-add ~/.config/Code/User/settings.json`, y antes del commit mira con
+`chezmoi git diff` que no quite nada que viniera del repo.
 
 ## Preinstalación automática (winget)
 
@@ -122,10 +214,10 @@ La lista de programas está en **`.chezmoidata/packages.yaml`**. En cada
 si hay **versión más nueva** → `winget upgrade`. El script se reejecuta al
 editar la lista y, además, una vez al día.
 
-Por defecto asegura **Neovim, Starship, lsd, bat, fd, ripgrep, superfile, tldr,
-coreutils (comandos Unix nativos), Git, PowerShell 7, Flow Launcher, VS Code** y
-la **Nerd Font JetBrainsMono**. Hay extras comentados (delta, toolchains de LSP…)
-listos para activar.
+Por defecto asegura **Neovim, Starship, lsd, bat, fd, fzf, ripgrep, delta,
+superfile, tldr, coreutils (comandos Unix nativos), Git, PowerShell 7, Flow
+Launcher, VS Code** y la **Nerd Font JetBrainsMono**. Hay extras comentados
+(toolchains de LSP…) listos para activar.
 
 Para añadir un programa, añade su Id de winget (búscalo con
 `winget search <nombre>`) y ejecuta `chezmoi apply`.
@@ -134,10 +226,13 @@ Para añadir un programa, añade su Id de winget (búscalo con
 
 El mismo tema en todo, en todas las máquinas:
 
-- **starship, lsd, nvim**: el tema va dentro de su config (compartida), se
-  aplica solo.
-- **bat**: el tema custom se registra automáticamente con `bat cache --build`
-  (script `run_onchange_after_40-bat-cache`), también en máquinas nuevas.
+- **starship, lsd, nvim, fzf, ripgrep**: el tema va dentro de su config
+  (compartida), se aplica solo.
+- **bat y delta**: usan el Catppuccin Macchiato que traen incluido (bat desde la
+  0.26; delta, desde la 0.19), sin copias ni cachés. En Linux, si tu bat es anterior
+  (Ubuntu 24.04, Debian 13), el script `run_onchange_after_40-bat-theme` le instala
+  el tema, y delta lo toma de ahí. Con un bat más nuevo, o sin bat, delta tiene que
+  ser 0.19 o posterior.
 - **superfile**: usa el tema `catppuccin-macchiato` que trae incluido (ver
   [superfile](#superfile)).
 - **Flow Launcher**: el tema `Catppuccin Macchiato.xaml` se despliega en
@@ -186,17 +281,8 @@ sistemas. `?` los muestra todos; los principales:
 
 Para crear una **carpeta** con `a`, termina el nombre en `/` (en Windows, en `\`).
 
-`Q` funciona en Windows gracias a la función `spf` del `profile.ps1`. En Linux,
-añade esto a tu `~/.bashrc` o `~/.zshrc`:
-
-```sh
-spf() {
-    local dir; dir="$(command spf path-list --lastdir-file)"
-    rm -f -- "$dir"
-    command spf "$@"
-    if [ -f "$dir" ]; then . "$dir"; rm -f -- "$dir"; fi
-}
-```
+`Q` funciona gracias a la función `spf` del `profile.ps1` (en Linux, la de
+`~/.config/shell/dotfiles.sh`).
 
 ## VS Code
 
@@ -353,8 +439,18 @@ Después, el primer `apply` en cada otra máquina sustituirá su
 
 ## Notas
 
+- **git**: tu nombre, tu email y las credenciales son de cada equipo y van en
+  `~/.gitconfig` (`git config --global` escribe ahí), que tiene prioridad sobre la
+  config compartida. Si ya tenías un `~/.config/git/config`, el primer
+  `chezmoi apply` (completo, sin rutas) lo guarda como `config.pre-dotfiles`, que
+  sigue valiendo.
+- **Linux**: instala con tu gestor de paquetes fzf, fd, bat, ripgrep, lsd y delta
+  (delta suele ser el paquete `git-delta`; en Debian, Ubuntu y Fedora, fd es
+  `fd-find`). Hacen falta fzf 0.55 (para el tema y los atajos de teclado) y lsd 1.1,
+  o posteriores: los de Ubuntu 24.04 son más antiguos. Ejecuta `chezmoi apply` después
+  de instalarlos, y también cuando el sistema actualice bat: así se pone al día su tema.
 - **Coreutils**: añade ~75 comandos Unix (`wc`, `cut`, `head`, `sha256sum`…).
-  Tus alias (`ls`→lsd, `cat`→bat, `grep`→rg, `find`→fd) y los de PowerShell
+  Tus [alias](#alias-y-atajos) y los de PowerShell
   (`cp`, `mv`, `rm`, `pwd`…) tienen prioridad; para forzar la versión coreutils
   llámala con `.exe` (p. ej. `cp.exe`). Requiere PowerShell 7.4+.
 - **Nerd Font**: en Windows se instala sola (JetBrainsMono); recuerda
@@ -371,7 +467,8 @@ Después, el primer `apply` en cada otra máquina sustituirá su
 .chezmoiremove        Limpieza de rutas antiguas (Windows)
 .chezmoidata/         Datos para plantillas (lista de paquetes)
 .chezmoitemplates/    Plantillas compartidas (estado de VS Code en Linux)
-.chezmoiscripts/      Scripts (winget, variables de entorno, profile, bat, VS Code)
+.chezmoiscripts/      Scripts (winget, variables de entorno, profile, git, bat, shell, VS Code)
+.assets/              Archivos que usan los scripts (tema para bat antiguos)
 dot_config/           -> ~/.config  (común a todos los SO)
 AppData/              -> ~/AppData  (solo Windows: Flow Launcher)
 ```

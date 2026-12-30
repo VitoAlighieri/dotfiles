@@ -1,0 +1,43 @@
+{{- if eq .chezmoi.os "windows" -}}
+# =====================================================================
+# Quita copias antiguas que estos dotfiles dejaron (Windows)
+# ---------------------------------------------------------------------
+# Las configs de bat y nvim estuvieron en AppData; ahora viven solo en
+# ~/.config. Las copias viejas ya no las lee nadie, asi que van a la
+# Papelera (por si guardabas algo en ellas).
+# Tambien borra la cache de bat, que se creaba para el tema Catppuccin.
+# =====================================================================
+
+Add-Type -AssemblyName Microsoft.VisualBasic
+
+foreach ($old in @((Join-Path $env:APPDATA 'bat'), (Join-Path $env:LOCALAPPDATA 'nvim'))) {
+    $item = Get-Item -LiteralPath $old -Force -ErrorAction SilentlyContinue
+    if (-not $item) { continue }
+    # Un enlace (junction) no es una copia: no se toca.
+    if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
+    # Sin escritorio (por SSH, por ejemplo) no hay Papelera: se borraria del todo.
+    if (-not [Environment]::UserInteractive) {
+        Write-Warning "[limpieza] $old ya no se usa: puedes borrarlo a mano"
+        continue
+    }
+    try {
+        [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($old, 'OnlyErrorDialogs', 'SendToRecycleBin')
+        Write-Host "[limpieza] $old -> Papelera (ahora se usa ~/.config)" -ForegroundColor Green
+    } catch {
+        Write-Warning "[limpieza] No se pudo mover $old a la Papelera: $($_.Exception.Message)"
+    }
+}
+
+# bat ya trae el tema Catppuccin Macchiato (desde la 0.26) y no necesita cache. La
+# que se creaba solo valia para la version de bat que la hizo: al actualizarlo daba
+# error ("binary caches ... are not compatible with this version of bat").
+Remove-Item -LiteralPath (Join-Path $env:LOCALAPPDATA 'bat') -Recurse -Force -ErrorAction SilentlyContinue
+
+# Y su carpeta de temas, si se ha quedado vacia.
+$themes = Join-Path $HOME '.config\bat\themes'
+if ((Test-Path -LiteralPath $themes) -and -not (Get-ChildItem -LiteralPath $themes -Force)) {
+    Remove-Item -LiteralPath $themes -Force
+}
+
+exit 0
+{{- end }}

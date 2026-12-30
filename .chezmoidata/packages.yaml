@@ -15,8 +15,11 @@
 #
 # Para anadir un programa: descomenta o copia una linea con su Id de
 # winget exacto. Busca el Id con:  winget search <nombre>
-# Opcional por paquete:  upgrade: false  (no lo actualiza winget, p. ej.
-# porque el programa ya se actualiza solo).
+# Opcional por paquete:
+#   upgrade: false  -> no lo actualiza winget (p. ej. porque el programa ya
+#                      se actualiza solo).
+#   scope: user     -> lo instala solo para tu usuario, sin permisos de
+#                      administrador (para los que ofrecen las dos cosas).
 # =====================================================================
 packages:
   windows:
@@ -30,6 +33,9 @@ packages:
       - id: tldr-pages.tlrc             # collaborative cheatsheets for console commands
       - id: BurntSushi.ripgrep.MSVC   # grep rapido (dot_config/ripgrep, comun)
       - id: yorukot.superfile         # gestor de archivos, comando spf (dot_config/superfile, comun)
+      - id: dandavison.delta       # git diff a color       (dot_config/git, comun)
+      - id: junegunn.fzf           # buscador interactivo   (dot_config/fzf, comun;
+        scope: user                #   alias en dot_config/powershell/fzf.ps1)
       - id: Microsoft.Coreutils    # 75+ comandos Unix nativos (wc, cut, head, sha256sum...)
                                    #   Tus alias (ls->lsd, cat->bat, grep->rg, find->fd)
                                    #   tienen prioridad y se respetan.
@@ -42,9 +48,6 @@ packages:
                                          #   `winget upgrade` diario fallaria si esta abierto.
 
       # --- Opcionales: descomenta lo que quieras que se instale --------
-      # Dependencias reales de tu Neovim (telescope / Snacks):
-      # - id: dandavison.delta          # diffs bonitos (previewer de Snacks)
-      #
       # Toolchains para los LSP / linter / treesitter de Neovim:
       # - id: OpenJS.NodeJS.LTS         # ts_ls, eslint, cssls, tailwind, bashls, pyright
       # - id: Python.Python.3.13        # desarrollo Python
