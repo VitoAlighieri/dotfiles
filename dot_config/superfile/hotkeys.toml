@@ -1,0 +1,85 @@
+# =====================================================================
+# superfile - atajos de teclado (los mismos en Windows y Linux)
+# ---------------------------------------------------------------------
+# Son los atajos por defecto de superfile más sus equivalentes de Vim, así
+# que vale cualquier guía de superfile. Dentro de superfile, `?` los lista.
+#
+# Único cambio respecto a los de fábrica: `p` pega (como en Vim) y la barra
+# de procesos pasa a `b`. En Windows hace falta: `Ctrl+V` se lo queda
+# Windows Terminal y no llega a superfile (`p` y `Ctrl+W` sí).
+#
+# Cada tecla solo puede estar una vez, salvo en "Al escribir".
+# Referencia: https://superfile.dev/configure/custom-hotkeys/
+# =====================================================================
+
+# === Generales ========================================================
+
+confirm = ["enter", "right", "l"]
+quit = ["q", "esc"]
+cd_quit = ["Q"]                             # salir y dejar la terminal en esta carpeta
+
+# --- Moverse ---
+list_up = ["up", "k"]
+list_down = ["down", "j"]
+page_up = ["pgup", "ctrl+b"]
+page_down = ["pgdown", "ctrl+f"]
+
+# --- Paneles ---
+create_new_file_panel = ["n"]
+split_file_panel = ["N"]                    # panel nuevo en la misma carpeta
+close_file_panel = ["w"]
+next_file_panel = ["tab", "L"]
+previous_file_panel = ["shift+left", "H", "shift+tab"]
+toggle_file_preview_panel = ["f"]
+open_sort_options_menu = ["o"]
+toggle_reverse_sort = ["R"]
+
+# --- Foco ---
+focus_on_sidebar = ["s"]
+focus_on_process_bar = ["b"]
+focus_on_metadata = ["m"]
+
+# --- Archivos y carpetas ---
+# Para crear una carpeta, termina el nombre en "/" (en Windows, en "\").
+file_panel_item_create = ["ctrl+n", "a"]
+file_panel_item_rename = ["ctrl+r", "r"]
+copy_items = ["ctrl+c", "y"]
+cut_items = ["ctrl+x", "x"]
+paste_items = ["ctrl+v", "ctrl+w", "p"]
+delete_items = ["ctrl+d", "delete", "d"]    # a la papelera (pide confirmar)
+permanently_delete_items = ["D"]            # sin papelera (pide confirmar)
+
+compress_file = ["ctrl+a"]
+extract_file = ["ctrl+e"]
+
+# --- Abrir ---
+open_file_with_editor = ["e"]
+open_current_directory_with_editor = ["E"]
+open_command_line = [":"]                   # comando de la shell
+open_spf_prompt = [">"]                     # comandos de superfile
+open_zoxide = ["z"]
+
+# --- Otros ---
+change_panel_mode = ["v"]                   # modo selección
+copy_path = ["ctrl+p", "Y"]
+copy_present_working_directory = ["c"]
+pinned_directory = ["P"]                    # fijar carpeta en la barra lateral
+toggle_dot_file = ["."]                     # mostrar ocultos
+toggle_footer = ["F"]
+open_help_menu = ["?"]
+
+# === Al escribir (renombrar, crear, buscar...) ========================
+
+confirm_typing = ["enter"]
+cancel_typing = ["ctrl+c", "esc"]
+
+# === Modo normal ======================================================
+
+parent_directory = ["h", "left", "backspace"]
+search_bar = ["/"]
+
+# === Modo selección ===================================================
+
+file_panel_select_mode_items_select_up = ["shift+up", "K"]
+file_panel_select_mode_items_select_down = ["shift+down", "J"]
+file_panel_select_all_items = ["A"]

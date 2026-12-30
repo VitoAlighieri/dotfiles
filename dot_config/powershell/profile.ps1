@@ -5,7 +5,7 @@
 # lean la MISMA config que en Linux. (Tambien se fijan de forma persistente
 # en el script .chezmoiscripts/run_onchange_after_30-windows-env.ps1.tmpl.)
 $XdgConfig = Join-Path $HOME '.config'
-$env:XDG_CONFIG_HOME     = $XdgConfig                       # nvim, fd, ...
+$env:XDG_CONFIG_HOME     = $XdgConfig                       # nvim, fd, superfile, ...
 $env:BAT_CONFIG_DIR      = Join-Path $XdgConfig 'bat'       # bat
 $env:RIPGREP_CONFIG_PATH = Join-Path $XdgConfig 'ripgrep\config'  # ripgrep
 
@@ -106,6 +106,25 @@ if (Get-Command tldr -ErrorAction SilentlyContinue) {
 }
 
 Set-Alias which Get-Command
+
+# superfile: con `Q` sale y deja la terminal en la carpeta donde estabas; con
+# `q` sale sin mas. Un programa no puede cambiar la carpeta de la terminal que
+# lo abre: superfile la apunta en un fichero y esta funcion hace el cambio.
+if (Get-Command spf -CommandType Application -ErrorAction SilentlyContinue) {
+    function spf {
+        $lastDir = Join-Path $env:LOCALAPPDATA 'superfile\lastdir'
+        Remove-Item -LiteralPath $lastDir -Force -ErrorAction SilentlyContinue
+        & (Get-Command spf -CommandType Application | Select-Object -First 1) @args
+        if (Test-Path -LiteralPath $lastDir) {
+            # Contenido:  cd '<carpeta>'   (cada ' de la ruta va como '\'')
+            $line = Get-Content -LiteralPath $lastDir -Raw -Encoding utf8
+            Remove-Item -LiteralPath $lastDir -Force -ErrorAction SilentlyContinue
+            if ($line -match "^cd '(.*)'\s*$") {
+                Set-Location -LiteralPath $Matches[1].Replace("'\''", "'")
+            }
+        }
+    }
+}
 
 #===================================================================#
 
