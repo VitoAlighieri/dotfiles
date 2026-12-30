@@ -21,6 +21,7 @@ SO** y, si lo cambias en uno y lo subes, se aplica igual en el resto.
 | bat          | `dot_config/bat/`                       | `~/.config/bat/`          | Todos     |
 | lsd          | `dot_config/lsd/`                       | `~/.config/lsd/`          | Todos     |
 | ripgrep      | `dot_config/ripgrep/config`             | `~/.config/ripgrep/config`| Todos     |
+| superfile    | `dot_config/superfile/`                 | `~/.config/superfile/`    | Todos     |
 | VS Code      | `dot_config/private_Code/User/settings.json` | `~/.config/Code/User/` | Todos (\*)|
 | PowerShell 7 | `dot_config/powershell/profile.ps1`     | `Documents\PowerShell\`   | Windows   |
 | Flow Launcher| `AppData/Roaming/FlowLauncher/Settings/`| `%APPDATA%\FlowLauncher\` | Windows   |
@@ -37,7 +38,7 @@ profile):
 
 | Variable             | Valor               | Para            |
 | -------------------- | ------------------- | --------------- |
-| `XDG_CONFIG_HOME`    | `~/.config`         | Neovim, fd, …   |
+| `XDG_CONFIG_HOME`    | `~/.config`         | Neovim, fd, superfile, … |
 | `BAT_CONFIG_DIR`     | `~/.config/bat`     | bat             |
 | `RIPGREP_CONFIG_PATH`| `~/.config/ripgrep/config` | ripgrep  |
 
@@ -47,7 +48,8 @@ profile):
   un enlace (*junction*) a `~/.config/Code/User`, así funciona igual se abra
   desde donde se abra (ver [VS Code](#vs-code)).
 - En **Linux** todo es nativo. Solo ripgrep necesita una línea en tu shell:
-  `export RIPGREP_CONFIG_PATH="$HOME/.config/ripgrep/config"`.
+  `export RIPGREP_CONFIG_PATH="$HOME/.config/ripgrep/config"`. Opcionalmente,
+  otra para salir de [superfile](#superfile) en la carpeta donde estabas.
 
 > Tras el primer `apply` en Windows, lo más fiable es **cerrar sesión y volver
 > a entrar**: los programas que ya estaban abiertos (terminales, Flow
@@ -107,8 +109,8 @@ máquina a otra:
    chezmoi update        # hace git pull + apply
    ```
 
-Esto vale para todo lo compartido (bat, lsd, nvim, ripgrep, starship, VS Code)
-y también para Flow Launcher. VS Code y Flow Launcher escriben sus propios
+Esto vale para todo lo compartido (bat, lsd, nvim, ripgrep, starship, superfile,
+VS Code) y también para Flow Launcher. VS Code y Flow Launcher escriben sus propios
 ajustes, y `apply` impone la versión del repo, así que acuérdate de hacer
 `re-add` cuando cambies algo desde su interfaz (`chezmoi diff` te enseña qué
 ha cambiado).
@@ -120,9 +122,9 @@ La lista de programas está en **`.chezmoidata/packages.yaml`**. En cada
 si hay **versión más nueva** → `winget upgrade`. El script se reejecuta al
 editar la lista y, además, una vez al día.
 
-Por defecto asegura **Neovim, Starship, lsd, bat, fd, ripgrep, tldr, coreutils
-(comandos Unix nativos), Git, PowerShell 7, Flow Launcher, VS Code** y la
-**Nerd Font JetBrainsMono**. Hay extras comentados (delta, toolchains de LSP…)
+Por defecto asegura **Neovim, Starship, lsd, bat, fd, ripgrep, superfile, tldr,
+coreutils (comandos Unix nativos), Git, PowerShell 7, Flow Launcher, VS Code** y
+la **Nerd Font JetBrainsMono**. Hay extras comentados (delta, toolchains de LSP…)
 listos para activar.
 
 Para añadir un programa, añade su Id de winget (búscalo con
@@ -136,17 +138,65 @@ El mismo tema en todo, en todas las máquinas:
   aplica solo.
 - **bat**: el tema custom se registra automáticamente con `bat cache --build`
   (script `run_onchange_after_40-bat-cache`), también en máquinas nuevas.
+- **superfile**: usa el tema `catppuccin-macchiato` que trae incluido (ver
+  [superfile](#superfile)).
 - **Flow Launcher**: el tema `Catppuccin Macchiato.xaml` se despliega en
   `%APPDATA%\FlowLauncher\Themes\` y queda activado en su `Settings.json`.
 - **VS Code**: `settings.json` activa *Catppuccin Macchiato* y sus iconos; las
   extensiones del tema se instalan solas (ver [VS Code](#vs-code)).
 
+## superfile
+
+Gestor de archivos en la terminal. Se abre con `spf` (o `spf <carpeta>`).
+
+- **Config**: una sola carpeta, `dot_config/superfile/`, para Windows y Linux.
+  Tema Catppuccin Macchiato, iconos, vista previa con su borde y Neovim como
+  editor.
+- **Instalación**: en Windows con winget (`yorukot.superfile`), que también lo
+  actualiza. En Linux, con tu gestor de paquetes.
+- **Fuente**: superfile usa la de tu terminal. Si ves cuadros en lugar de iconos,
+  selecciona *JetBrainsMono Nerd Font* en los ajustes de la terminal.
+- **Tema**: es el que trae superfile, que lo reescribe en cada versión nueva. Por
+  eso en el repo lleva el prefijo `create_`: chezmoi solo lo crea si falta (sin él,
+  superfile usaría Mocha sin avisar) y luego no lo toca. Para subir tus cambios
+  usa `chezmoi re-add`, como siempre: un `chezmoi add` de la carpeta entera
+  quitaría ese prefijo.
+
+Los atajos son los de fábrica más sus equivalentes de Vim, iguales en los dos
+sistemas. `?` los muestra todos; los principales:
+
+| Tecla                    | Qué hace                                            |
+| ------------------------ | --------------------------------------------------- |
+| `h` `j` `k` `l`, flechas | Subir de carpeta, bajar, subir, entrar/abrir        |
+| `y` · `x` · `p`          | Copiar · cortar · pegar                             |
+| `d` · `D`                | A la papelera · borrar del todo (ambos preguntan)   |
+| `a` · `r`                | Crear · renombrar                                   |
+| `v`, y luego `J` `K` `A` | Modo selección: hacia abajo, hacia arriba, todo     |
+| `e` · `E`                | Abrir en Neovim el archivo · la carpeta             |
+| `N` · `Tab` · `w`        | Dividir · cambiar de panel · cerrarlo               |
+| `/` · `.` · `f`          | Buscar · archivos ocultos · vista previa            |
+| `q` · `Q`                | Salir · salir y dejar la terminal en esa carpeta    |
+
+Para crear una **carpeta** con `a`, termina el nombre en `/` (en Windows, en `\`).
+
+`Q` funciona en Windows gracias a la función `spf` del `profile.ps1`. En Linux,
+añade esto a tu `~/.bashrc` o `~/.zshrc`:
+
+```sh
+spf() {
+    local dir; dir="$(command spf path-list --lastdir-file)"
+    rm -f -- "$dir"
+    command spf "$@"
+    if [ -f "$dir" ]; then . "$dir"; rm -f -- "$dir"; fi
+}
+```
+
 ## VS Code
 
-- **Settings comunes**: `dot_config/private_Code/User/settings.json` (el mismo
-  que tenías en `dotfiles-ansible`) → tema Catppuccin Macchiato y sus iconos,
-  JetBrainsMono Nerd Font, modo Vim (VSCodeVim) y el menú **WhichKey** con
-  `<espacio>` (código, buscar, ir a, refactorizar, árbol de ficheros).
+- **Settings comunes**: `dot_config/private_Code/User/settings.json` → tema
+  Catppuccin Macchiato y sus iconos, JetBrainsMono Nerd Font, modo Vim
+  (VSCodeVim) y el menú **WhichKey** con `<espacio>` (código, buscar, ir a,
+  refactorizar, árbol de ficheros).
 - **Instalación**: solo en Windows (winget). No lo actualiza winget porque VS
   Code se actualiza solo. En Linux, si tienes VS Code (paquete oficial
   `.deb`/`.rpm`/snap), usa los mismos settings y extensiones; Flatpak, VSCodium

@@ -32,6 +32,13 @@ LICENSE
 !.config/Code/User/keybindings.json
 !.config/Code/User/snippets
 
+#============ SUPERFILE ============#
+# superfile escribe aqui todos los temas que trae y los reescribe en cada
+# version nueva: que no acaben en el repo con un `chezmoi add` de la carpeta.
+# Si creas un tema propio, anade su excepcion como la de Catppuccin.
+.config/superfile/theme/*
+!.config/superfile/theme/catppuccin-macchiato.toml
+
 #============ LINUX ============#
 {{ if eq .chezmoi.os "linux" }}
 AppData

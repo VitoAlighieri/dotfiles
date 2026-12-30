@@ -29,6 +29,7 @@ packages:
       - id: sharkdp.fd             # busqueda de archivos   (usa ~/.config, comun)
       - id: tldr-pages.tlrc             # collaborative cheatsheets for console commands
       - id: BurntSushi.ripgrep.MSVC   # grep rapido (dot_config/ripgrep, comun)
+      - id: yorukot.superfile         # gestor de archivos, comando spf (dot_config/superfile, comun)
       - id: Microsoft.Coreutils    # 75+ comandos Unix nativos (wc, cut, head, sha256sum...)
                                    #   Tus alias (ls->lsd, cat->bat, grep->rg, find->fd)
                                    #   tienen prioridad y se respetan.
